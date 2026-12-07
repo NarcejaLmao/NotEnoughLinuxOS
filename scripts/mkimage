@@ -68,7 +68,14 @@ sync
 # create partitions
 echo "image: creating partitions..."
 
-if [ "${PARTITION_TABLE}" = "gpt" ] && [ "${BOOTLOADER}" = "u-boot" ]
+if [ "${BOOT_LAYOUT}" = "sprd" ]
+then
+  # Unisoc (RG Rotate): raw 16MiB "uboot" partition at 1MiB as p1, no trust
+  # partition. The boot partition must be p2 (U-Boot scans mmc 1:2).
+  echo "image: creating Unisoc uboot partition."
+  parted -s "${DISK}" unit s mkpart ${UBOOT_LABEL} 2048 34815 >/dev/null 2>&1
+  parted -s "${DISK}" set 1 bios_grub on >/dev/null 2>&1
+elif [ "${PARTITION_TABLE}" = "gpt" ] && [ "${BOOTLOADER}" = "u-boot" ]
 then
   echo "image: creating SPL partition(s)."
   parted -s "${DISK}" unit s mkpart ${UBOOT_LABEL} 16384 24575 >/dev/null 2>&1
@@ -97,7 +104,10 @@ if [ "${PARTITION_TABLE}" = "gpt" ]; then
 fi
 sync
 
-if [ "${PARTITION_TABLE}" = "gpt" ] && [ "${BOOTLOADER}" = "u-boot" ]; then
+if [ "${BOOT_LAYOUT}" = "sprd" ]; then
+  echo "image: Set OS partition as boot (p2)"
+  parted -s "${DISK}" set 2 boot on
+elif [ "${PARTITION_TABLE}" = "gpt" ] && [ "${BOOTLOADER}" = "u-boot" ]; then
   echo "image: Set OS partition as boot"
   parted -s "${DISK}" set 3 boot on
 fi
@@ -187,7 +197,7 @@ EOF
   mcopy "${TOOLCHAIN}/share/grub/bootia32.efi" ::/EFI/BOOT
   mcopy "${LE_TMP}/grub.cfg" ::/EFI/BOOT
 
-elif [ "${BOOTLOADER}" = "u-boot" -a \( -n "${UBOOT_CONFIG}" -o -n "${SUBDEVICE}" \) ]; then
+elif [ "${BOOTLOADER}" = "u-boot" -a \( -n "${UBOOT_CONFIG}" -o -n "${SUBDEVICE}" -o "${UBOOT_PREBUILT}" = "yes" \) ]; then
   # create bootloader configuration
   echo "image: creating bootloader configuration... (u-boot)"
 
