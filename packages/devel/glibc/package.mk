@@ -60,6 +60,13 @@ fi
 
 post_unpack() {
   find "${PKG_BUILD}" -type f -name '*.py' -exec sed -e '1s,^#![[:space:]]*/usr/bin/python.*,#!/usr/bin/env python3,' -i {} \;
+
+  # Newer kernel headers (6.15+) define OPEN_TREE_* in <linux/mount.h>, which
+  # glibc 2.38's <sys/mount.h> includes and then redefines with a different
+  # value expression (-Werror: "OPEN_TREE_CLONE" redefined).
+  # Same idea as upstream glibc fix for BZ #33921: only define if not yet defined.
+  sed -E -i 's|^(#[[:space:]]*define[[:space:]]+(OPEN_TREE_[A-Z_]+)[[:space:]].*)$|#ifndef \2\n\1\n#endif|' \
+    "${PKG_BUILD}/sysdeps/unix/sysv/linux/sys/mount.h"
 }
 
 pre_configure_target() {
