@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0
+# Policy directories vary with the cluster layout of the kernel's cpufreq driver,
+# so list whatever exists instead of hardcoding policy0.
+POLICIES="$(find /sys/devices/system/cpu/cpufreq -maxdepth 1 -name 'policy[0-9]*' 2>/dev/null | sort | sed 's/.*/"&"/' | tr '\n' ' ')"
+cat <<EOT >/storage/.config/profile.d/010-governors
+# FREQ governors
+CPU_FREQ=(${POLICIES})
+GPU_FREQ="$(find /sys/class/devfreq -maxdepth 1 -name '*gpu*' 2>/dev/null | head -n1)"
+EOT
