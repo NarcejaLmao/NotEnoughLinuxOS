@@ -1,4 +1,4 @@
-ignore sdcardfs from Android Linux
+ignore sdcardfs from Android Linux and filesystems newer than systemd 253
 
 --- a/src/basic/check-filesystems.sh	2022-02-01 21:47:06.181142404 +0100
 +++ b/src/basic/check-filesystems.sh	2022-02-01 21:45:58.760989671 +0100
@@ -7,8 +7,8 @@ ignore sdcardfs from Android Linux
          # mtd_inode was removed in 2015
          # futexfs was removed in 2018
 -        if [[ "$fs" =~ ^(STACK_END_MAGIC|MTD_INODE_FS_MAGIC|FUTEXFS_SUPER_MAGIC)$ ]]; then
-+        # sdcardfs is Android fs
-+        if [[ "$fs" =~ ^(STACK_END_MAGIC|MTD_INODE_FS_MAGIC|FUTEXFS_SUPER_MAGIC|SDCARDFS_SUPER_MAGIC)$ ]]; then
++        # sdcardfs is Android fs; the others are newer kernel filesystems unknown to systemd 253
++        if [[ "$fs" =~ ^(STACK_END_MAGIC|MTD_INODE_FS_MAGIC|FUTEXFS_SUPER_MAGIC|SDCARDFS_SUPER_MAGIC|GUEST_MEMFD_MAGIC|NULL_FS_MAGIC|BCACHEFS_SUPER_MAGIC|PID_FS_MAGIC)$ ]]; then
              continue
          fi
          echo "Filesystem found in kernel header but not in $(basename "$filesystems_gperf"): $fs";
