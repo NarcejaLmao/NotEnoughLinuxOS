@@ -1,0 +1,90 @@
+################################################################################
+# setup device defaults: Unisoc UMS512 (T618) - Anbernic RG Rotate
+################################################################################
+
+  case ${TARGET_ARCH} in
+    aarch64)
+      TARGET_KERNEL_ARCH="arm64"
+      TARGET_PATCH_ARCH="aarch64"
+      TARGET_CPU="cortex-a55"
+      TARGET_CPU_FLAGS="+crc+crypto+fp+simd"
+      TARGET_FPU="fp-armv8"
+      TARGET_FLOAT="hard"
+      TARGET_FEATURES="64bit"
+      ;;
+    arm)
+      TARGET_KERNEL_ARCH="arm64"
+      TARGET_PATCH_ARCH="aarch64"
+      TARGET_CPU="cortex-a55"
+      TARGET_CPU_FLAGS="+crc"
+      TARGET_FPU="neon-fp-armv8"
+      TARGET_FLOAT="hard"
+      TARGET_FEATURES="32bit"
+      ;;
+  esac
+
+  DEVICE_NAME="UMS512"
+  KERNEL_TARGET="Image"
+  BOOTLOADER="u-boot"
+  PARTITION_TABLE="gpt"
+  UBOOT_LABEL="uboot"
+  # Layout switch read by scripts/mkimage: uboot=p1, boot=p2, storage=p3,
+  # no trust partition (the SPL/U-Boot chain scans mmc 1:2 for extlinux).
+  BOOT_LAYOUT="sprd"
+  UBOOT_PREBUILT="yes"
+  PKG_SOC="ums512"
+  BOOT_INI=false
+  EXT_LINUX_CONF=true
+
+  # Build from the tree's defconfig, then merge linux/linux.aarch64.conf (a fragment)
+  KERNEL_DEFCONFIG="ums512_defconfig"
+
+  DEVICE_DTB=("ums512-rg-rotate")
+  KERNEL_MAKE_EXTRACMD=" $(for DTB in "${DEVICE_DTB[@]}"; do echo -n "sprd/${DTB}.dtb "; done)"
+  KERNEL_EXTRA_DEPENDS_TARGET="zstd libcap libtraceevent"
+
+  HW_CPU="Unisoc UMS512 (T618)"
+
+  # Mali-G52 via Panfrost, as Galla does
+  MALI_FAMILY="bifrost-g52"
+  VULKAN_SUPPORT=""
+  OPENGL="mesa"
+  OPENGLES="mesa"
+  GRAPHIC_DRIVERS="panfrost"
+  DISPLAYSERVER="wl"
+  WINDOWMANAGER="swaywm-env"
+
+  DEBUG_TTY="/dev/ttyS1"
+  # Galla boots with console=tty0 and no serial console; keep the same.
+  EXTRA_CMDLINE="quiet rootwait console=tty0 vt.global_cursor_default=0 ssh consoleblank=0 systemd.show_status=0 loglevel=0 panic=20"
+
+  FIRMWARE=""
+  INITRAMFS_MODULES=""
+  # Galla ships the Spreadtrum modem/WiFi/BT blobs; JELOS ships them via the
+  # unisoc-firmware package (see packages/kernel/firmware/unisoc-firmware).
+  ADDITIONAL_DRIVERS=""
+  ADDITIONAL_PACKAGES="rgrotate-serialpad unisoc-firmware"
+
+  DRIVER_ADDONS_SUPPORT="no"
+  BLUETOOTH_SUPPORT="yes"
+  AVAHI_DAEMON="no"
+  NFS_SUPPORT="no"
+  SAMBA_SUPPORT="no"
+  SAMBA_SERVER="yes"
+  SFTP_SERVER="yes"
+  OPENVPN_SUPPORT="no"
+  WIREGUARD_SUPPORT="no"
+  ZEROTIER_SUPPORT="yes"
+  UDEVIL="yes"
+  EXFAT="yes"
+  NTFS3G="no"
+  HFSTOOLS="no"
+  INITRAMFS_PARTED_SUPPORT="no"
+  SWAP_SUPPORT="yes"
+  # Internal eMMC holds stock Android; never installable.
+  INSTALLER_SUPPORT="no"
+  SWAP_ENABLED_DEFAULT="yes"
+  SWAPFILESIZE="384"
+  CRON_SUPPORT="no"
+  DISTRO_PKG_SETTINGS=""
+  HTOP_TOOL="yes"
