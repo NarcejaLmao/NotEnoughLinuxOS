@@ -109,7 +109,8 @@ pre_configure_target() {
 
   export TARGET_LDFLAGS=$(echo ${TARGET_LDFLAGS} | sed -e "s|-O.|-O3|g")
 
-  export TARGET_CFLAGS="${TARGET_CFLAGS} -fno-schedule-insns -fno-schedule-insns2 -Wno-format-truncation"
+  # newer kernel headers alias EFSBADCRC/EFSCORRUPTED to existing errnos, which trips -Werror=override-init in errno-to-name.h
+  export TARGET_CFLAGS="${TARGET_CFLAGS} -fno-schedule-insns -fno-schedule-insns2 -Wno-format-truncation -Wno-error=override-init"
   export LC_ALL=en_US.UTF-8
 }
 
