@@ -45,18 +45,35 @@ jobs:
 
       - name: Compute version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ -n "${{ inputs.version }}" ]; then V="${{ inputs.version }}"
+          if [ -n "${INPUT_VERSION}" ]; then V="${INPUT_VERSION}"
           elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then V="${GITHUB_REF_NAME}"
           else V="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"; fi
           echo "version=${V}" >> "$GITHUB_OUTPUT"
           echo "Building ${V}"
 
-      - name: Apply kernel ref override
-        if: inputs.kernel_ref != ''
+      - name: Resolve kernel commit
+        env:
+          KERNEL_REF: ${{ inputs.kernel_ref }}
         run: |
-          sed -i '/^  UMS512)/,/^  ;;/ s|^\(    PKG_VERSION=\).*|\1"${{ inputs.kernel_ref }}"|' packages/kernel/linux/package.mk
+          # The JELOS git fetcher needs PKG_VERSION to be a commit hash that exists on
+          # PKG_GIT_CLONE_BRANCH; a bare branch name aborts the build. Resolve it here.
+          set -e
+          REPO="https://github.com/beebono/linux-mainline-sprd.git"
+          BRANCH="rg-rotate"
+          REF="${KERNEL_REF:-$BRANCH}"
+          if echo "$REF" | grep -qE '^[0-9a-f]{40}$'; then
+            SHA="$REF"
+          else
+            BRANCH="$REF"
+            SHA="$(git ls-remote "$REPO" "refs/heads/$BRANCH" | cut -f1)"
+          fi
+          [ -n "$SHA" ] || { echo "::error::could not resolve '$REF' in $REPO"; exit 1; }
+          sed -i "/^  UMS512)/,/^  ;;/ { s|^\(    PKG_VERSION=\).*|\1\"$SHA\"|; s|^\(    PKG_GIT_CLONE_BRANCH=\).*|\1\"$BRANCH\"| }" packages/kernel/linux/package.mk
           sed -n '/^  UMS512)/,/^  ;;/p' packages/kernel/linux/package.mk
+          echo "::notice::Kernel pinned for this run: $REPO $BRANCH @ $SHA (copy the hash into package.mk to make builds reproducible)"
 
       - name: Sanity-check the fork before the long build
         run: |
