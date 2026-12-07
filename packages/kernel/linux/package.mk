@@ -32,6 +32,14 @@ case ${DEVICE} in
     GET_HANDLER_SUPPORT="git"
     PKG_GIT_CLONE_BRANCH="main"
   ;;
+  UMS512)
+    # Unisoc T618 / Anbernic RG Rotate: mainline-based sprd tree.
+    # TODO: pin PKG_VERSION to a full commit hash once you have vetted one.
+    PKG_URL="https://github.com/beebono/linux-mainline-sprd.git"
+    PKG_VERSION="rg-rotate"
+    GET_HANDLER_SUPPORT="git"
+    PKG_GIT_CLONE_BRANCH="rg-rotate"
+  ;;
   RK356*)
     PKG_VERSION="6.8-rc6"
     PKG_URL="https://git.kernel.org/torvalds/t/${PKG_NAME}-${PKG_VERSION}.tar.gz"
@@ -141,7 +149,15 @@ pre_make_target() {
   )
   pkg_lock_status "ACTIVE" "linux:target" "build"
 
-  cp ${PKG_KERNEL_CFG_FILE} ${PKG_BUILD}/.config
+  if [ -n "${KERNEL_DEFCONFIG}" ]; then
+    # Start from the in-tree defconfig and merge our fragment on top
+    # (PKG_KERNEL_CFG_FILE is a fragment for these devices).
+    kernel_make ${KERNEL_DEFCONFIG}
+    ( cd ${PKG_BUILD} && ARCH=${TARGET_KERNEL_ARCH} \
+        ./scripts/kconfig/merge_config.sh -m .config ${PKG_KERNEL_CFG_FILE} )
+  else
+    cp ${PKG_KERNEL_CFG_FILE} ${PKG_BUILD}/.config
+  fi
 
   # set initramfs source
   ${PKG_BUILD}/scripts/config --set-str CONFIG_INITRAMFS_SOURCE "$(kernel_initramfs_confs) ${BUILD}/initramfs"
