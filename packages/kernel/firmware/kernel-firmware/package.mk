@@ -5,7 +5,9 @@ PKG_NAME="kernel-firmware"
 PKG_VERSION="20240220"
 PKG_LICENSE="other"
 PKG_SITE="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/"
-PKG_URL="https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/snapshot/linux-firmware-${PKG_VERSION}.tar.gz"
+# git.kernel.org snapshot URLs for linux-firmware return HTTP 400 (too large / blocked for CI runners);
+# use the signed release tarball published on the kernel.org CDN instead.
+PKG_URL="https://www.kernel.org/pub/linux/kernel/firmware/linux-firmware-${PKG_VERSION}.tar.xz"
 PKG_NEED_UNPACK="${PROJECT_DIR}/${PROJECT}/packages/${PKG_NAME} ${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/packages/${PKG_NAME}"
 PKG_LONGDESC="kernel-firmware: kernel related firmware"
 PKG_DEPENDS_HOST="toolchain"
