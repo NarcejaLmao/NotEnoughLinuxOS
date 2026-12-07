@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2023 JELOS (https://github.com/JustEnoughLinuxOS)
+# Unisoc: collect the prebuilt U-Boot and the device trees into the release dir.
+
+mkdir -p ${RELEASE_DIR}/3rdparty/bootloader
+
+UBOOT_IMG="$(get_build_dir u-boot)/uboot_dhtb.img"
+if [ -f "${UBOOT_IMG}" ]; then
+  cp -a "${UBOOT_IMG}" ${RELEASE_DIR}/3rdparty/bootloader/uboot_dhtb.img
+else
+  echo "release: WARNING: ${UBOOT_IMG} not found, the SD image will not be bootable"
+fi
+
+LINUX_DTS_DIR=$(get_build_dir linux)/arch/${TARGET_KERNEL_ARCH}/boot/dts/
+for dtb in $(find ${LINUX_DTS_DIR} -name "*.dtb"); do
+  [ -f "${dtb}" ] && cp -a "${dtb}" ${RELEASE_DIR}/3rdparty/bootloader
+done
