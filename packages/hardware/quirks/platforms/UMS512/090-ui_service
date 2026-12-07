@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+cat <<EOT >/storage/.config/profile.d/090-ui_service
+UI_SERVICE="sway.service essway.service"
+EOT
