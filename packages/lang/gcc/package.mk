@@ -81,6 +81,7 @@ PKG_CONFIGURE_OPTS_HOST="${GCC_COMMON_CONFIGURE_OPTS} \
                          --enable-long-long \
                          --enable-threads=posix \
                          --disable-libstdcxx-pch \
+                         --disable-libsanitizer \
                          --enable-libstdcxx-time \
                          --enable-clocale=gnu \
                          ${GCC_OPTS}"
