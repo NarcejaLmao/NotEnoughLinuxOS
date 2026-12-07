@@ -1,0 +1,7 @@
+#!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+cat <<EOT >/storage/.config/profile.d/001-device_config
+DEVICE_FAKE_JACKSENSE="false"
+DEVICE_POWER_LED="false"
+DEVICE_BRIGHTNESS="128"
+EOT
