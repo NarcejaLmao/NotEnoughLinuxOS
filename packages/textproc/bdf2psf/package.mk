@@ -2,7 +2,10 @@
 # Copyright (C) 2023-present JELOS (https://github.com/JustEnoughLinuxOS)
 
 PKG_NAME="bdf2psf"
-PKG_VERSION="1.226"
+# deb.debian.org/debian/pool only keeps the current upload of each package, so the old
+# 1.226 now returns 404. Pin to the Debian 13 (trixie) stable release, which stays in the
+# pool for the lifetime of the release instead of being replaced by every unstable upload.
+PKG_VERSION="1.242~deb13u1"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://packages.debian.org/unstable/${PKG_NAME}"
 PKG_URL="https://deb.debian.org/debian/pool/main/c/console-setup/${PKG_NAME}_${PKG_VERSION}_all.deb"
@@ -14,7 +17,7 @@ unpack() {
  mkdir -p ${PKG_BUILD}
  cd ${PKG_BUILD}
  ar x ${SOURCES}/${PKG_NAME}/${PKG_NAME}-${PKG_VERSION}.deb
- tar -xf data.tar.xz
+ tar -xf data.tar.*
 }
 
 makeinstall_host() {
