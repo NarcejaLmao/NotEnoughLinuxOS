@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2023 JELOS (https://github.com/JustEnoughLinuxOS)
+# Sourced by scripts/mkimage (BOOT_LAYOUT=sprd). The partition table already
+# has p1 "uboot" (raw), p2 "boot" (FAT, filled here), p3 "storage".
+
+source ${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/options
+
+UBOOT_IMG="${RELEASE_DIR}/3rdparty/bootloader/uboot_dhtb.img"
+if [ ! -f "${UBOOT_IMG}" ]; then
+  echo "image: ERROR: ${UBOOT_IMG} missing; without it the RG Rotate falls back to eMMC (stock Android)"
+  show_error
+fi
+[ "$(head -c4 "${UBOOT_IMG}")" = "DHTB" ] || echo "image: WARNING: u-boot image has no DHTB header; the SPL will probably reject it"
+
+echo "image: writing DHTB u-boot to the raw 'uboot' partition (p1)..."
+dd if="${UBOOT_IMG}" of="${DISK}" bs=512 seek=2048 conv=sync,noerror,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+
+for DTB in ${DEVICE_DTB[@]}; do
+  if [ -e "${RELEASE_DIR}/3rdparty/bootloader/${DTB}.dtb" ]; then
+    mcopy -o "${RELEASE_DIR}/3rdparty/bootloader/${DTB}.dtb" ::
+  fi
+done
+
+mkdir -p "${LE_TMP}/extlinux"
+echo "image: Set extlinux.conf..."
+cat << EOT > "${LE_TMP}/extlinux/extlinux.conf"
+DEFAULT ${DISTRO}
+TIMEOUT 0
+
+LABEL ${DISTRO}
+  LINUX /${KERNEL_NAME}
+  FDT /${DEVICE_DTB[0]}.dtb
+  APPEND boot=UUID=${UUID_SYSTEM} disk=UUID=${UUID_STORAGE} ${EXTRA_CMDLINE}
+EOT
+mcopy -so "${LE_TMP}/extlinux" ::
