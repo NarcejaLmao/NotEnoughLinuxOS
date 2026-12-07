@@ -1,0 +1,42 @@
+################################################################################
+# Unisoc project defaults (JELOS fork for the Anbernic RG Rotate)
+################################################################################
+
+  # Bootloader to use. The RG Rotate boots a prebuilt, DHTB-wrapped U-Boot from
+  # a raw "uboot" partition on the SD card (see bootloader/mkimage).
+    BOOTLOADER="u-boot"
+
+  # Kernel extra targets to build
+    KERNEL_UBOOT_EXTRA_TARGET=""
+
+  # Kernel to use: mainline-based sprd tree (beebono/linux-mainline-sprd)
+    LINUX="${LINUX:-sprd-mainline}"
+
+################################################################################
+# setup build defaults
+################################################################################
+
+    PROJECT_CFLAGS=""
+    SQUASHFS_COMPRESSION="lzo"
+
+################################################################################
+# setup project defaults
+################################################################################
+
+    OPENGL="no"
+    OPENGLES="mesa"
+    UVESAFB_SUPPORT="no"
+    DISPLAYSERVER="no"
+    WINDOWMANAGER="none"
+    GRAPHIC_DRIVERS=""
+    INITRAMFS_MODULES=""
+    FIRMWARE=""
+    CEC_FRAMEWORK_SUPPORT="no"
+    INSTALLER_SUPPORT="no"
+
+  # Boot partition start (sectors). p1 = raw "uboot" (1MiB..17MiB), p2 = boot.
+    SYSTEM_PART_START=34816
+
+    DRIVER_ADDONS_SUPPORT="no"
+    DEBUG_TTY="/dev/ttyS1"
+    ENTWARE_SUPPORT="no"
