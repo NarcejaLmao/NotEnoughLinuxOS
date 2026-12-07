@@ -6,15 +6,8 @@
 
 
 ORGANIZATION="${GIT_ORGANIZATION}"
-BRANCH="$(get_setting updates.branch)"
-case ${BRANCH} in
-  dev)
-    PROJECT="${GIT_REPO}-dev"
-  ;;
-  *)
-    PROJECT="${GIT_REPO}"
-  ;;
-esac
+# All releases (stable and dev) are published on the single NotEnoughLinuxOS repository.
+PROJECT="${GIT_REPO}"
 
 FORCE="$(get_setting updates.force)"
 
