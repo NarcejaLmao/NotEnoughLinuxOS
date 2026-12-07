@@ -1,0 +1,14 @@
+[Unit]
+Description=RG Rotate serial gamepad bridge
+After=local-fs.target
+Before=emustation.service essway.service sway.service
+
+[Service]
+Type=simple
+ExecStartPre=-/sbin/modprobe uinput
+ExecStart=/usr/bin/rgrotate-serialpad -c /etc/rgrotate/serialpad.conf -c /storage/.config/serialpad.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
