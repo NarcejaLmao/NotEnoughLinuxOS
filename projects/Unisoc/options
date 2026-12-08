@@ -1,42 +1,100 @@
 ################################################################################
-# Unisoc project defaults (JELOS fork for the Anbernic RG Rotate)
+# setup device defaults: Unisoc UMS512 (T618) - Anbernic RG Rotate
 ################################################################################
 
-  # Bootloader to use. The RG Rotate boots a prebuilt, DHTB-wrapped U-Boot from
-  # a raw "uboot" partition on the SD card (see bootloader/mkimage).
-    BOOTLOADER="u-boot"
+  case ${TARGET_ARCH} in
+    aarch64)
+      TARGET_KERNEL_ARCH="arm64"
+      TARGET_PATCH_ARCH="aarch64"
+      TARGET_CPU="cortex-a55"
+      TARGET_CPU_FLAGS="+crc+crypto+fp+simd"
+      TARGET_FPU="fp-armv8"
+      TARGET_FLOAT="hard"
+      TARGET_FEATURES="64bit"
+      ;;
+    arm)
+      TARGET_KERNEL_ARCH="arm64"
+      TARGET_PATCH_ARCH="aarch64"
+      TARGET_CPU="cortex-a55"
+      TARGET_CPU_FLAGS="+crc"
+      TARGET_FPU="neon-fp-armv8"
+      TARGET_FLOAT="hard"
+      TARGET_FEATURES="32bit"
+      ;;
+  esac
 
-  # Kernel extra targets to build
-    KERNEL_UBOOT_EXTRA_TARGET=""
+  DEVICE_NAME="UMS512"
+  KERNEL_TARGET="Image"
+  BOOTLOADER="u-boot"
+  PARTITION_TABLE="gpt"
+  UBOOT_LABEL="uboot"
+  # Layout switch read by scripts/mkimage: uboot=p1, boot=p2, storage=p3,
+  # no trust partition (the SPL/U-Boot chain scans mmc 1:2 for extlinux).
+  BOOT_LAYOUT="sprd"
+  UBOOT_PREBUILT="yes"
+  PKG_SOC="ums512"
+  BOOT_INI=false
+  EXT_LINUX_CONF=true
 
-  # Kernel to use: mainline-based sprd tree (beebono/linux-mainline-sprd)
-    LINUX="${LINUX:-sprd-mainline}"
+  # Build from the tree's defconfig, then merge linux/linux.aarch64.conf (a fragment)
+  KERNEL_DEFCONFIG="ums512_defconfig"
 
-################################################################################
-# setup build defaults
-################################################################################
+  DEVICE_DTB=("ums512-rg-rotate")
+  KERNEL_MAKE_EXTRACMD=" $(for DTB in "${DEVICE_DTB[@]}"; do echo -n "sprd/${DTB}.dtb "; done)"
+  KERNEL_EXTRA_DEPENDS_TARGET="zstd libcap libtraceevent"
 
-    PROJECT_CFLAGS=""
-    SQUASHFS_COMPRESSION="lzo"
+  # --- Fast build settings (remove or flip to get a full image) ---
+  # Only build NES (nestopia + fceumm) instead of ~150 emulator packages.
+  NES_ONLY="${NES_ONLY:-yes}"
+  # Skip the whole 32-bit compat userland build (lib32, 32-bit libs).
+  ENABLE_32BIT="false"
+  # LTO roughly doubles compile/link time on big packages.
+  LTO_SUPPORT="no"
+  # No strace/gdb/etc.
+  DEBUG_PACKAGES="no"
 
-################################################################################
-# setup project defaults
-################################################################################
+  HW_CPU="Unisoc UMS512 (T618)"
 
-    OPENGL="no"
-    OPENGLES="mesa"
-    UVESAFB_SUPPORT="no"
-    DISPLAYSERVER="no"
-    WINDOWMANAGER="none"
-    GRAPHIC_DRIVERS=""
-    INITRAMFS_MODULES=""
-    FIRMWARE=""
-    CEC_FRAMEWORK_SUPPORT="no"
-    INSTALLER_SUPPORT="no"
+  # Mali-G52 via Panfrost, as Galla does
+  MALI_FAMILY="bifrost-g52"
+  VULKAN_SUPPORT=""
+  OPENGL="mesa"
+  OPENGLES="mesa"
+  GRAPHIC_DRIVERS="panfrost"
+  DISPLAYSERVER="wl"
+  WINDOWMANAGER="swaywm-env"
 
-  # Boot partition start (sectors). p1 = raw "uboot" (1MiB..17MiB), p2 = boot.
-    SYSTEM_PART_START=34816
+  DEBUG_TTY="/dev/ttyS1"
+  # Galla boots with console=tty0 and no serial console; keep the same.
+  EXTRA_CMDLINE="quiet rootwait console=tty0 vt.global_cursor_default=0 ssh consoleblank=0 systemd.show_status=0 loglevel=0 panic=20"
 
-    DRIVER_ADDONS_SUPPORT="no"
-    DEBUG_TTY="/dev/ttyS1"
-    ENTWARE_SUPPORT="no"
+  FIRMWARE=""
+  INITRAMFS_MODULES=""
+  # Galla ships the Spreadtrum modem/WiFi/BT blobs; JELOS ships them via the
+  # unisoc-firmware package (see packages/kernel/firmware/unisoc-firmware).
+  ADDITIONAL_DRIVERS=""
+  ADDITIONAL_PACKAGES="rgrotate-serialpad unisoc-firmware"
+
+  DRIVER_ADDONS_SUPPORT="no"
+  BLUETOOTH_SUPPORT="yes"
+  AVAHI_DAEMON="no"
+  NFS_SUPPORT="no"
+  SAMBA_SUPPORT="no"
+  SAMBA_SERVER="yes"
+  SFTP_SERVER="yes"
+  OPENVPN_SUPPORT="no"
+  WIREGUARD_SUPPORT="no"
+  ZEROTIER_SUPPORT="yes"
+  UDEVIL="yes"
+  EXFAT="yes"
+  NTFS3G="no"
+  HFSTOOLS="no"
+  INITRAMFS_PARTED_SUPPORT="no"
+  SWAP_SUPPORT="yes"
+  # Internal eMMC holds stock Android; never installable.
+  INSTALLER_SUPPORT="no"
+  SWAP_ENABLED_DEFAULT="yes"
+  SWAPFILESIZE="384"
+  CRON_SUPPORT="no"
+  DISTRO_PKG_SETTINGS=""
+  HTOP_TOOL="yes"
