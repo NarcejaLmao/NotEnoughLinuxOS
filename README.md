@@ -2,4 +2,4 @@
 
 ---
 
-Not Enough Linux Operating System (NELOS) is a fork of JELOS, an immutable Linux distribution for handheld gaming devices developed by a small community of enthusiasts.  Our goal was to produce an operating system that has the features and capabilities that we need, and to have fun as we develop it.
+Not Enough Linux Operating System (NELOS) is a fork/continuation of Just Enough Linux Operating System (JELOS) that aims to continue developing and building apon JELOS.
