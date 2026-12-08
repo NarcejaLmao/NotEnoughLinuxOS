@@ -74,6 +74,15 @@ case "${DEVICE}" in
   ;;
 esac
 
+### Fast dev builds: NES only (set NES_ONLY="no" to build everything again)
+if [ "${NES_ONLY}" = "yes" ]
+then
+  PKG_EMUS=""
+  EMUS_32BIT=""
+  PKG_RETROARCH="core-info libretro-database retroarch retroarch-assets retroarch-joypads retroarch-overlays"
+  LIBRETRO_CORES="nestopia-lr fceumm-lr"
+fi
+
 PKG_DEPENDS_TARGET+=" ${PKG_EMUS} ${EMUS_32BIT} ${PKG_RETROARCH} ${LIBRETRO_CORES}"
 
 install_script() {
