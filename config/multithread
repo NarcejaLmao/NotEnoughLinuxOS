@@ -124,7 +124,12 @@ start_multithread_build() {
   fi
 
   # When building addons, don't halt on error - keep building all packages/addons
-  [ "${MTADDONBUILD}" = "yes" ] && buildopts+=" --halt never" || buildopts+=" --halt now,fail=1"
+  # BUILD_KEEP_GOING=yes does the same for the main build, so one run reports every failing package.
+  if [ "${MTADDONBUILD}" = "yes" ] || [ "${BUILD_KEEP_GOING,,}" = "yes" ]; then
+    buildopts+=" --halt never"
+  else
+    buildopts+=" --halt now,fail=1"
+  fi
 
   # pipefail: return value of a pipeline is the value of the last (rightmost) command to exit with a non-zero status
   set -o pipefail
