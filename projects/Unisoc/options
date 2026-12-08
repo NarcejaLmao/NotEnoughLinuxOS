@@ -52,6 +52,8 @@
   LTO_SUPPORT="no"
   # No strace/gdb/etc.
   DEBUG_PACKAGES="no"
+  # Skip heavy network extras for dev builds.
+  TAILSCALE_SUPPORT="no"
 
   HW_CPU="Unisoc UMS512 (T618)"
 
@@ -76,15 +78,15 @@
   ADDITIONAL_PACKAGES="rgrotate-serialpad unisoc-firmware"
 
   DRIVER_ADDONS_SUPPORT="no"
-  BLUETOOTH_SUPPORT="yes"
+  BLUETOOTH_SUPPORT="no"
   AVAHI_DAEMON="no"
   NFS_SUPPORT="no"
   SAMBA_SUPPORT="no"
-  SAMBA_SERVER="yes"
+  SAMBA_SERVER="no"
   SFTP_SERVER="yes"
   OPENVPN_SUPPORT="no"
   WIREGUARD_SUPPORT="no"
-  ZEROTIER_SUPPORT="yes"
+  ZEROTIER_SUPPORT="no"
   UDEVIL="yes"
   EXFAT="yes"
   NTFS3G="no"
