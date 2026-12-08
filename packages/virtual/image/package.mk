@@ -52,6 +52,16 @@ else
 
 fi
 
+# Fast dev builds: drop extras nothing else depends on (see NES_ONLY in the device options)
+if [ "${NES_ONLY}" = "yes" ]
+then
+  for _p in imagemagick poppler espeak libao vim lynx mpv gmu
+  do
+    PKG_DEPENDS_TARGET=" ${PKG_DEPENDS_TARGET} "
+    PKG_DEPENDS_TARGET="${PKG_DEPENDS_TARGET// ${_p} / }"
+  done
+fi
+
 # Device is an emulation focused device
 [ "${EMULATION_DEVICE}" = "yes" ] && PKG_DEPENDS_TARGET+=" emulators gamesupport"
 
