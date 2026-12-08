@@ -16,6 +16,10 @@ on:
         description: "Version string (blank = <date>-<short sha>)"
         required: false
         default: ""
+      keep_going:
+        description: "Keep building after a package fails, to list every failing package in one run"
+        type: boolean
+        default: false
       kernel_ref:
         description: "Kernel branch/commit override (blank = value in packages/kernel/linux/package.mk)"
         required: false
@@ -97,9 +101,16 @@ jobs:
       - name: Build UMS512
         env:
           CUSTOM_VERSION: ${{ steps.version.outputs.version }}
+          BUILD_KEEP_GOING: ${{ inputs.keep_going && 'yes' || 'no' }}
         run: |
           set -o pipefail
           make docker-UMS512 2>&1 | tee /tmp/build.log | tail -n 200 || { tail -n 200 /tmp/build.log; exit 1; }
+
+      - name: Summarize failed packages
+        if: always()
+        run: |
+          echo "Failed packages:"
+          grep -a -o '\[[0-9]*/[0-9]*\] \[FAIL\].*' /tmp/build.log | sort -u || true
 
       - name: Save sources cache
         if: always()
