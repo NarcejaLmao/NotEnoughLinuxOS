@@ -3,3 +3,6 @@
 ---
 
 Not Enough Linux Operating System (NELOS) is a fork/continuation of Just Enough Linux Operating System (JELOS) that aims to continue developing and building apon JELOS.
+
+
+# Description coming soon.
